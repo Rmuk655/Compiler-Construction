@@ -10,7 +10,7 @@ jobs:
       - name: Tcl to C++ transpiler (original in-place Makefile)
         working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/Qn3/build
         run: make test
-      - name: Tcl to C++ transpiler (20 tests)
+      - name: Tcl to C++ transpiler (24 tests)
         working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/Qn3
         run: make test
       - name: Flex and bison conflict checks (Q1, Q2)

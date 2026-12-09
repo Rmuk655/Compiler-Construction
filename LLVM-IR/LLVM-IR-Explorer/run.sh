@@ -8,16 +8,16 @@ fi
 set -e
 cd "$(dirname "$0")"
 
-for f in Q2/Q2_variables Q2/Q2_conditionals_loops Q2/Q2_functions Q2/Q2_casts; do
+for f in language-constructs/variables language-constructs/conditionals_loops language-constructs/functions language-constructs/casts; do
     $CC -S -emit-llvm -O0 -o $f.ll $f.c
 done
 
-for f in Q3/Q3_array Q3/Q3_struct Q3/Q3_union; do
+for f in data-structures/array data-structures/struct data-structures/union; do
     $CC -S -emit-llvm -O0 -o $f.ll $f.c
 done
-for f in Q3/Q3_vector Q3/Q3_class; do
+for f in data-structures/vector data-structures/class; do
     $CXX -S -emit-llvm -O0 -o $f.ll $f.cpp
 done
 
-$CC -S -emit-llvm -O0 -o Q4/Q4_float.ll Q4/Q4_float.c
+$CC -S -emit-llvm -O0 -o floating-point/float.ll floating-point/float.c
 echo "done"

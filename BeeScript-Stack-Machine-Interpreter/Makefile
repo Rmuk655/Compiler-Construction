@@ -1,4 +1,4 @@
-# Build and test helper for the GitHub repo. Not needed for the lab exam.
+# Build and test helper.
 BUILD := build
 BIN   := $(BUILD)/compiler
 

@@ -8,12 +8,12 @@ jobs:
       - name: Install flex, bison and CMake
         run: sudo apt-get update && sudo apt-get install -y flex bison cmake
       - name: Tcl to C++ transpiler (original in-place Makefile)
-        working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/Qn3/build
+        working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/transpiler/build
         run: make test
       - name: Tcl to C++ transpiler (24 tests)
-        working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/Qn3
+        working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/transpiler
         run: make test
-      - name: Flex and bison conflict checks (Q1, Q2)
+      - name: Flex and bison conflict checks
         working-directory: Lexing-and-Parsing/Tcl-to-Cpp-Transpiler
         run: make test
       - name: Calculator

@@ -12,15 +12,15 @@
 \newcommand{\todo}[1]{\textbf{[TODO: #1]}}
 
 \title{Clang AST Passes}
-\author{CS24BTECH11030, CS24BTECH11036}
+\author{Harikrishna S, Krishnan R}
 \date{October 2026}
 
 \begin{document}
 \maketitle
 
 \paragraph{Contributions.}
-CS24BTECH11030: Part 1 (AST dump and node analysis) and the traversal mechanisms section.
-CS24BTECH11036: Part 2 (the three AST-matcher passes, their tests and write-up).
+Harikrishna S: Part 1 (AST dump and node analysis) and the traversal mechanisms section.
+Krishnan R: Part 2 (the three AST-matcher passes, their tests and write-up).
 
 \section{Part 1: Exploring AST dumps}
 
@@ -175,11 +175,11 @@ Every \texttt{Stmt} exposes \texttt{children()}, and a \texttt{DeclContext} expo
 All three matchers are in one file \texttt{pass.cpp}. Each check has its own test file in \texttt{tests/}. Every matcher only looks at the main file, so code from headers like \texttt{<stdio.h>} is ignored.
 
 \subsection{Build and run}
-The tool is built inside an LLVM 17.0.6 source tree. The target is called \texttt{MA4\_Pass}, so it does not clash with the lab's \texttt{Simple\_Pass}:
+The tool is built inside an LLVM 17.0.6 source tree. The target is called \texttt{MA4\_Pass}, so it does not clash with the skeleton tool's \texttt{Simple\_Pass}:
 
 \begin{Verbatim}[fontsize=\footnotesize,frame=single,breaklines=true]
 # run from the folder that contains 2-ast-matcher-passes/
-cd path/to/CS24BTECH11030_CS24BTECH11036
+cd path/to/Clang-AST-Passes
 cp -r 2-ast-matcher-passes ~/llvm-project/clang-tools-extra/ma4-passes
 # add   add_subdirectory(ma4-passes)   to ~/llvm-project/clang-tools-extra/CMakeLists.txt
 cd ~/llvm-project/build && cmake . && make -j4 MA4_Pass

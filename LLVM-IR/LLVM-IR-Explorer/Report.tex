@@ -35,8 +35,7 @@
 {\large\bfseries Report\par}
 \end{center}
 
-\noindent Names: Krishnan R, Harikrishna\\
-Roll Numbers: CS24BTECH11036, CS24BTECH11030\\
+\noindent Authors: Krishnan R, Harikrishna S\\
 Platform: WSL2 (Ubuntu)\\
 Clang Version: Clang version 17.0.6\\
 LLVM Version: 17.0.6 (built from source: llvmorg-17.0.6 with clang and clang-tools-extra, X86 target)
@@ -46,7 +45,7 @@ LLVM Version: 17.0.6 (built from source: llvmorg-17.0.6 with clang and clang-too
 \clearpage
 \section*{Introduction and Methodology}
 
-This report studies how C/C++ constructs, data structures and floating-point values are represented in LLVM IR, using Clang 17.0.6 at -O0. Every .c/.cpp file in Q2, Q3 and Q4 was compiled with clang -S -emit-llvm -O0 (clang++ for C++), and all outputs can be regenerated with run.sh.
+This report studies how C/C++ constructs, data structures and floating-point values are represented in LLVM IR, using Clang 17.0.6 at -O0. Every .c/.cpp file in language-constructs/, data-structures/ and floating-point/ was compiled with clang -S -emit-llvm -O0 (clang++ for C++), and all outputs can be regenerated with run.sh.
 
 \section{LLVM Directory Layout}
 
@@ -62,35 +61,35 @@ Flow used in this report: C/C++ source $\rightarrow$ clang frontend $\rightarrow
 
 \section{LLVM IR Study of Core C/C++ Constructs}
 
-Four C programs were used: Q2\_variables.c (variables), Q2\_conditionals\_loops.c (conditionals and loops), Q2\_functions.c (functions) and Q2\_casts.c (data types and casts).
+Four C programs were used: variables.c (variables), conditionals\_loops.c (conditionals and loops), functions.c (functions) and casts.c (data types and casts).
 
-\subsection{C Code in Q2\_variables.c (variables)}
+\subsection{C Code in variables.c (variables)}
 
 \begin{lstlisting}
 #include <stdio.h>
-int a = 5; // (i) Global Integer
+int a = 5; // Global Integer
 int main(){
-        int b = 10; // (ii) A Local Integer
-        int c = 3;  // (ii) A Local Integer
-        int d = a + b * c; // (iii) A local Integer initialized to a + b * c
+        int b = 10; // A Local Integer
+        int c = 3;  // A Local Integer
+        int d = a + b * c; // A local Integer initialized to a + b * c
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q2\_variables.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in variables.ll:}\par
 
 \begin{lstlisting}
-@a = dso_local global i32 5, align 4 ; (i) Global Integer a = 5
-  %1 = alloca i32, align 4           ; (ii) allocate space for Local Integer b
-  %2 = alloca i32, align 4           ; (ii) allocate space for Local Integer c
+@a = dso_local global i32 5, align 4 ; Global Integer a = 5
+  %1 = alloca i32, align 4           ; allocate space for Local Integer b
+  %2 = alloca i32, align 4           ; allocate space for Local Integer c
   %3 = alloca i32, align 4
-  store i32 10, ptr %1, align 4      ; (ii) Initialize a Local Integer b = 10
-  store i32 3, ptr %2, align 4       ; (ii) Initialize a Local Integer c = 3
+  store i32 10, ptr %1, align 4      ; Initialize a Local Integer b = 10
+  store i32 3, ptr %2, align 4       ; Initialize a Local Integer c = 3
   %4 = load i32, ptr @a, align 4     ; load a
   %5 = load i32, ptr %1, align 4     ; load b
   %6 = load i32, ptr %2, align 4     ; load c
   %7 = mul nsw i32 %5, %6            ; b * c
   %8 = add nsw i32 %4, %7            ; a + b * c
-  store i32 %8, ptr %3, align 4      ; (iii) Store a + b * c in d
+  store i32 %8, ptr %3, align 4      ; Store a + b * c in d
 \end{lstlisting}
 
 \textbf{Representation of local variables}
@@ -99,34 +98,34 @@ int main(){
 In LLVM IR, named registers follow the SSA (Static Single Assignment) form, meaning each register is assigned exactly once and does not have a memory address. On the other hand, C variables are real variables stored in memory (stack) which can be done using alloca (which allocates memory on stack to the variable), have an address, can be modified multiple times throughout the program. Therefore, Clang represents local variables using alloca instructions, which allocate space on the stack, and uses load and store instructions to read and modify their values. This allows LLVM IR to correctly model the mutable nature of variables in C. 
 
 
-\subsection{C Code in Q2\_conditionals\_loops.c (conditionals and loops)}
+\subsection{C Code in conditionals\_loops.c (conditionals and loops)}
 
 \begin{lstlisting}
 #include <stdio.h>
 int main(){
         int a = 2, b = 3;
-        // (i) If-Else Condition
+        // If-Else Condition
         if (a == 2){
                 a = 2;
         }
         else{
                 a = 2;
         }
-        // (ii) Switch Case Condition
+        // Switch Case Condition
         switch(a){
                 case 1: a = 2; break;
                 case 2: a = 2; break;
                 default: a = 2; break;
         }
-        // (iii) For loop
+        // For loop
         for (int i = a; i < 5; i++){
                 a++;
         }
-        // (iv) While loop
+        // While loop
         while (a < 5){
                 a++;
         }
-        // (v) Do-While loop
+        // Do-While loop
         do {
                 a++;
         } while ( a < 5);
@@ -134,7 +133,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q2\_conditionals\_loops.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in conditionals\_loops.ll:}\par
 
 The IR of each construct is shown below. For the loops, the same loop was written in all three forms (for, while and do-while) and their IR was compared.
 
@@ -253,7 +252,7 @@ The for and while loops are almost identical in their respective IR's. Both are 
 In both the for and while loops the condition check appears before entering the loop body while in the do-while loop they appear after the loop body finishes one iteration.
 
 
-\subsection{C Code in Q2\_functions.c (functions)}
+\subsection{C Code in functions.c (functions)}
 
 \begin{lstlisting}
 #include <stdio.h>
@@ -266,7 +265,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q2\_functions.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in functions.ll:}\par
 
 
 
@@ -316,26 +315,26 @@ ret i32 0    ; return from main
 The ret function is used to terminate a function, return the control to the caller while also returning value specified. In the square function ret i32 \%5 returns the value x * x while in the main function ret i32 0 returns the value 0 to the OS.
 
 
-\subsection{C Code in Q2\_casts.c (data types and casts)}
+\subsection{C Code in casts.c (data types and casts)}
 
 \begin{lstlisting}
 #include <stdio.h>
 int main(){
-        // (i) Assigning Double to an Int (Narrowing)
+        // Assigning Double to an Int (Narrowing)
         int a = 1;
         double b = 2.0;
         a = (int) b;
-        // (ii) Assigning Int to a Long (Widening)
+        // Assigning Int to a Long (Widening)
         int c = 3;
         long d = 4;
         d = (long) c;
-        // (iii) Assigning Long to an Int (Narrowing)
+        // Assigning Long to an Int (Narrowing)
         c = (int) d;
         return 0;
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q2\_casts.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in casts.ll:}\par
 
 The cast instructions used (fptosi, sext, trunc) and when each one is chosen:
 
@@ -384,9 +383,9 @@ The instruction trunc (truncate) narrows a larger integer (i64, long) to a small
 \clearpage
 \section{Lowering of Data Structures to LLVM IR}
 
-3(a) IR was generated for arrays (3.1), std::vector (3.2), structs (3.3), unions (3.4) and classes (3.5). The questions 3(b), 3(c) and 3(d) are answered in 3.6, 3.7 and 3.8.
+IR was generated for arrays (3.1), std::vector (3.2), structs (3.3), unions (3.4) and classes (3.5). Sections 3.6, 3.7 and 3.8 compare arrays with vectors, give the type of a union, and compare struct with class.
 
-\subsection{C Code in Q3\_array.c (arrays)}
+\subsection{C Code in array.c (arrays)}
 
 \begin{lstlisting}
 #include <stdio.h>
@@ -400,7 +399,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q3\_array.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in array.ll:}\par
 
 
 
@@ -424,7 +423,7 @@ i64 %11  Element index (i)
 arr1[i] -> address = base + i * sizeof(int)  GEP Computes this address
 \end{lstlisting}
 
-\subsection{C++ Code in Q3\_vector.cpp (std::vector)}
+\subsection{C++ Code in vector.cpp (std::vector)}
 
 \begin{lstlisting}
 #include <vector>
@@ -437,7 +436,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q3\_vector.ll (attributes shortened to ...):}\par\nopagebreak[4]
+\medskip\noindent\textbf{IR Code Snippets in vector.ll (attributes shortened to ...):}\par\nopagebreak[4]
 
 \begin{lstlisting}
 %"class.std::vector" = type { %"struct.std::_Vector_base" }
@@ -455,7 +454,7 @@ call void @_ZNSt6vectorIiSaIiEED2Ev(ptr ... %2)         ; destructor
 
 std::vector is a C++ class, not an IR class. So the IR stores it as a struct of three pointers and every operation on it is a function call. push\_back uses invoke (function call that tells a function where to go when an exception is thrown) (not call) because it can throw an exception like out of memory error while dynamically allocating, while operator[] loads the begin pointer and uses one getelementptr index to compute the address of the element in the vector at that specified index.
 
-\subsection{C Code in Q3\_struct.c (struct)}
+\subsection{C Code in struct.c (struct)}
 
 \begin{lstlisting}
 #include <stdio.h>
@@ -471,7 +470,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q3\_struct.ll:}\par\nopagebreak[4]
+\medskip\noindent\textbf{IR Code Snippets in struct.ll:}\par\nopagebreak[4]
 
 \textbf{Type definition}
 
@@ -490,7 +489,7 @@ Struct access:
 %4 = getelementptr inbounds %struct.Point, ptr %2, i32 0, i32 1
 \end{lstlisting}
 
-\subsection{C Code in Q3\_union.c (union)}
+\subsection{C Code in union.c (union)}
 
 \begin{lstlisting}
 union Data{
@@ -505,7 +504,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q3\_union.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in union.ll:}\par
 
 \begin{lstlisting}
 %union.Data = type { i32 }                  ; union type: only one i32
@@ -517,7 +516,7 @@ store float 1.500000e+00, ptr %2, align 4   ; d.f = 1.5f  (same address, differe
 LLVM IR has no separate union type. A union is represented as a struct with one member (here i32). All the members are accessed using the same address \%2, only the type of the load/store changes (i32 for d.i and float for d.f).
 
 
-\subsection{C++ Code in Q3\_class.cpp (class)}
+\subsection{C++ Code in class.cpp (class)}
 
 \begin{lstlisting}
 class Point{
@@ -536,7 +535,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q3\_class.ll (attributes shortened):}\par\nopagebreak[4]
+\medskip\noindent\textbf{IR Code Snippets in class.ll (attributes shortened):}\par\nopagebreak[4]
 
 \textbf{Type definition and the constructor}
 
@@ -552,27 +551,27 @@ Constructors appear as normal functions in LLVM IR. The object pointer (this: \%
 \subsection{Arrays vs vectors}
 
 \needspace{6\baselineskip}
-\textbf{3(b) What is the difference between arrays and vectors in LLVM IR?}
+\textbf{What is the difference between arrays and vectors in LLVM IR?}
 
 An array is a built-in LLVM type ([5 x i32]) of fixed size, allocated directly with alloca and accessed with getelementptr using two indices (0, i). A std::vector is a class, i.e. a struct of three pointers (24 bytes) whose elements are on the heap, accessed only through function calls (push\_back, operator[]).
 \subsection{Type of a union}
 
 \needspace{6\baselineskip}
-\textbf{3(c) How is the type of a union determined in LLVM IR?}
+\textbf{How is the type of a union determined in LLVM IR?}
 
 Clang uses the member which aligns the most with the rule the that it's type address must be a multiple of some number of bytes (largest byte size on a tie) as the union's type and pads the end if the union is bigger than it. Here i and f are both 4 bytes with alignment 4, so the type is \{ i32 \} (size 4, no padding). Adding char c[8] would give \{ i32, [4 x i8] \} (size 8), since c[8] has alignment 1 but needs 8 bytes.
 
 \subsection{struct vs class}
 
 \needspace{6\baselineskip}
-\textbf{3(d) What are the differences between struct and class of C++ once lowered in LLVM IR?}
+\textbf{What are the differences between struct and class of C++ once lowered in LLVM IR?}
 
 There are no structural differences in the type layout between struct and class: both are \{ i32, i32 \} (\%struct.Point in 3.3 and \%class.Point in 3.5). The only difference is the constructor of the class, which appears as a normal function in LLVM IR (3.5).
 
 \clearpage
 \section{Floating-Point Representation in LLVM IR}
 
-\subsection{C Code in Q4\_float.c}
+\subsection{C Code in float.c}
 
 \begin{lstlisting}
 #include <stdio.h>
@@ -590,7 +589,7 @@ int main(){
 }
 \end{lstlisting}
 
-\medskip\noindent\textbf{IR Code Snippets in Q4\_float.ll:}\par
+\medskip\noindent\textbf{IR Code Snippets in float.ll:}\par
 
 \begin{lstlisting}
 %1 = alloca i32, align 4                       ; return value of main

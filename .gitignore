@@ -28,10 +28,17 @@ graphify-out/
 BeeScript-Stack-Machine-Interpreter/build/
 Lexer-and-IR-Programs/Lexer-Project/build/
 Lexing-and-Parsing/lex-yacc/calculator/build/
-Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/Qn3/out/
+Lexing-and-Parsing/Tcl-to-Cpp-Transpiler/transpiler/out/
 Kaleidoscope/kaleidoscope-frontend/toy
 BeeScript-Stack-Machine-Interpreter/build-cmake/
 Kaleidoscope/kaleidoscope-flex-bison-baseline/toy
 *.aux
 *.log
 *.out
+
+# third-party documents kept locally, not redistributed
+CompilersII Lab Sessions.pdf
+SSA-and-Dominators/notes/cytron-1991-paper.pdf
+
+# Built report with roll numbers stays local
+Kaleidoscope/kaleidoscope-frontend/Report.pdf

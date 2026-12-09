@@ -1,40 +1,40 @@
 # Tcl-to-C++ Transpiler (Lex and Yacc)
 
 **Authors**
-- CS24BTECH11030
-- CS24BTECH11036
+- Harikrishna S
+- Krishnan R
 
 **Requirements:** `flex`, `bison`, `gcc`, `g++`, `make` (tested on Linux / WSL Ubuntu).
 
 ---
 
-## Q1: "warning, rule cannot be matched"
+## Flex: "warning, rule cannot be matched"
 
 This warning appears when a rule's pattern is entirely shadowed by an earlier
 rule (longest match wins, ties go to the earlier rule), so the later rule's
 action can never run.
 
-- `Qn1/example1.l` — `"end"` shadowed by `[a-z]+`
-- `Qn1/example2.l` — `[0-9]{3}` shadowed by `[0-9]+`
+- `flex-unmatched-rules/example1.l` — `"end"` shadowed by `[a-z]+`
+- `flex-unmatched-rules/example2.l` — `[0-9]{3}` shadowed by `[0-9]+`
 
-Run: `flex Qn1/example1.l` (or `example2.l`) to reproduce the warning.
-
----
-
-## Q2: Shift-reduce and reduce-reduce conflicts
-
-- `Qn2/sr_conflict.y` — dangling-else grammar, 1 shift/reduce conflict
-- `Qn2/rr_conflict.y` — two identical single-token rules, 1 reduce/reduce conflict
-
-Run: `bison -y -v Qn2/sr_conflict.y` (or `rr_conflict.y`) to reproduce the warnings.
+Run: `flex flex-unmatched-rules/example1.l` (or `example2.l`) to reproduce the warning.
 
 ---
 
-## Q3: Tcl subset to C++ transpiler
+## Bison: shift-reduce and reduce-reduce conflicts
+
+- `bison-conflicts/sr_conflict.y` — dangling-else grammar, 1 shift/reduce conflict
+- `bison-conflicts/rr_conflict.y` — two identical single-token rules, 1 reduce/reduce conflict
+
+Run: `bison -y -v bison-conflicts/sr_conflict.y` (or `rr_conflict.y`) to reproduce the warnings.
+
+---
+
+## Tcl subset to C++ transpiler
 
 ### Directory layout
 ```
-Qn3/
+transpiler/
 ├── src/
 │   ├── lexer.l       flex lexer: turns Tcl source into tokens
 │   └── parser.y      bison parser: grammar + C++ code generation
@@ -48,7 +48,7 @@ Qn3/
 
 ### How to run
 ```bash
-cd Qn3/build
+cd transpiler/build
 make            # builds the transpiler ./tcl2cpp
 make test       # for every test/input/tN.txt:
                 #   tN.txt -> test/output/outputN.cpp -> test/printed/printedN.txt

@@ -1,4 +1,4 @@
-# Build and test helper for the GitHub repo. Not needed for the lab exam.
+# Build and test helper.
 cmake_minimum_required(VERSION 3.16)
 project(BeeScript CXX)
 

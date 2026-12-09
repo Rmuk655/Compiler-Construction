@@ -1,11 +1,11 @@
 # Clang AST Passes
 
-Clang LibTooling work: AST dump and node analysis, and AST-matcher passes. Authors: CS24BTECH11030, CS24BTECH11036.
+Clang LibTooling work: AST dump and node analysis, and AST-matcher passes. Authors: Harikrishna S, Krishnan R.
 
 A PDF copy of this README is included (`Clang-AST-Passes-Report.pdf`).
 
-**Contributions.** CS24BTECH11030: Part 1 (AST dump and node analysis) and the traversal mechanisms section.
-CS24BTECH11036: Part 2 (the three AST-matcher passes, their tests and write-up).
+**Contributions.** Harikrishna S: Part 1 (AST dump and node analysis) and the traversal mechanisms section.
+Krishnan R: Part 2 (the three AST-matcher passes, their tests and write-up).
 
 ## Files
 
@@ -14,7 +14,7 @@ CS24BTECH11036: Part 2 (the three AST-matcher passes, their tests and write-up).
 | `1-ast-dump/nested_loops.cpp` | Program with a function `f`, nested `for` loops, a `while` loop and an `if`/`else`, used for the AST dump |
 | `1-ast-dump/ast_dump.txt` | Full raw `clang -ast-dump` output for `nested_loops.cpp` (replaces the old `ast_dump_main.txt`) |
 | `2-ast-matcher-passes/pass.cpp` | The three AST-matcher passes in one LibTooling tool |
-| `2-ast-matcher-passes/CMakeLists.txt` | Build file (not part of the `.cpp`-only submission) |
+| `2-ast-matcher-passes/CMakeLists.txt` | Build file for the LibTooling target |
 | `2-ast-matcher-passes/tests/` | Test inputs: `assign_in_condition.cpp`, `empty_loop_body.cpp`, `unused_local.cpp` |
 
 ## Part 1: Exploring AST dumps
@@ -37,11 +37,11 @@ All three matchers are in one file `pass.cpp`. Each check has its own test file 
 ### Build and run
 
 The tool is built inside an LLVM 17.0.6 source tree. The target is called `MA4_Pass`, so it does not clash with
-the lab's `Simple_Pass`:
+the skeleton tool's `Simple_Pass`:
 
 ```bash
 # run from the folder that contains 2-ast-matcher-passes/
-cd path/to/CS24BTECH11030_CS24BTECH11036
+cd path/to/Clang-AST-Passes
 cp -r 2-ast-matcher-passes ~/llvm-project/clang-tools-extra/ma4-passes
 # add   add_subdirectory(ma4-passes)   to ~/llvm-project/clang-tools-extra/CMakeLists.txt
 cd ~/llvm-project/build && cmake . && make -j4 MA4_Pass
